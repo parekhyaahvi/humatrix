@@ -29,15 +29,15 @@
 
 ## Screenshots
 
-Captured from the production build on 4 December 2026. More views are in [`6. Project Testing`](<6. Project Testing>).
+Captured from the production build on 12 December 2026. More views are in [`6. Project Testing`](<6. Project Testing>).
 
 | Home | Explore data |
 | --- | --- |
 | ![Home page with the published HDI profile for India](<6. Project Testing/humatrix-home.png>) | ![Explore data: HDI trend for Cyprus and China with the country profile](<6. Project Testing/humatrix-explore.png>) |
 | **HDI predictor (dark)** | **Scenarios** |
 | ![HDI predictor in the dark theme with grouped inputs and the model result](<6. Project Testing/humatrix-predictor-dark.png>) | ![Scenario comparison with changed life expectancy and schooling](<6. Project Testing/humatrix-scenarios.png>) |
-| **Methodology (dark)** | **AI explanations** |
-| ![Methodology page in the dark theme with held-out metrics](<6. Project Testing/humatrix-methodology-dark.png>) | ![AI explanations page before a personal key is added](<6. Project Testing/humatrix-ai-explanations.png>) |
+| **Home (dark)** | **AI explanations** |
+| ![Home page in the dark theme with the published HDI profile for India](<6. Project Testing/humatrix-home-dark.png>) | ![AI explanations page before a personal key is added](<6. Project Testing/humatrix-ai-explanations.png>) |
 | **Official formula walkthrough** | **Sortable country table with rank** |
 | ![Step-by-step HDI formula for India](<6. Project Testing/humatrix-home-walkthrough.png>) | ![Country table sorted by HDI with rank, classification and export buttons](<6. Project Testing/humatrix-explore-table.png>) |
 
