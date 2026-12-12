@@ -64,7 +64,7 @@ Captured from the production build on 4 December 2026. Earlier screenshots in th
 - [humatrix-explore-table.png](<humatrix-explore-table.png>): sortable country table with rank, JSON and CSV export
 - [humatrix-predictor-dark.png](<humatrix-predictor-dark.png>): HDI predictor, dark
 - [humatrix-scenarios.png](<humatrix-scenarios.png>): Scenarios with a changed life expectancy and mean schooling
-- [humatrix-methodology-dark.png](<humatrix-methodology-dark.png>): Methodology, dark
+- humatrix-methodology-dark.png: Methodology, dark (file removed on 12 December 2026, after the Methodology page was taken out of the app)
 - [humatrix-explore-mobile-dark.png](<humatrix-explore-mobile-dark.png>): Explore data at 390 px, dark
 - [humatrix-ai-settings-mobile.png](<humatrix-ai-settings-mobile.png>): AI Settings dialog at 390 px
 - [humatrix-ai-explanations.png](<humatrix-ai-explanations.png>): AI explanations page, light, before a key is added

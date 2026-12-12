@@ -24,7 +24,7 @@
 | **Data** | UNDP Human Development Report 2025 · 193 countries · 5,940 complete country-years · 1990–2023 |
 | **Model** | Linear regression on four indicators, chosen by country-separated validation · held-out MAE 0.0044, R² 0.9982 |
 | **Runs** | Entirely in the browser; the only server code is an optional function for AI explanations |
-| **Quality** | 22 Node tests and 35 browser tests, including automated WCAG 2.2 AA checks (axe-core) on every page in light and dark themes |
+| **Quality** | 22 Node tests and 34 browser tests, including automated WCAG 2.2 AA checks (axe-core) on every page in light and dark themes |
 | **Demo** | No public demo link is recorded in this repository yet. The site runs locally in a few commands; see [Run locally](#run-locally). |
 
 ## Screenshots
