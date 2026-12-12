@@ -8,12 +8,13 @@ import {
 import { Panel, Score, DimensionBars, Notice, signed } from "../components";
 import type { Assets, Inputs } from "../types";
 import Explanation from "../Explanation";
+import InfoTooltip from "../InfoTooltip";
 import { useAI } from "../AIContext";
 import type { AIStatus } from "../AIContext";
 const failures: Record<string, [string, AIStatus]> = {
-  missing_api_key: ["Add your personal Groq key in AI Settings to generate an explanation.", "unconfigured"],
-  malformed_api_key: ["The key format is not recognized. Replace it in AI Settings.", "invalid"],
-  invalid_api_key: ["Groq did not accept this key. Check or replace it in AI Settings.", "invalid"],
+  missing_api_key: ["Add your personal Groq key in AI settings to generate an explanation.", "unconfigured"],
+  malformed_api_key: ["The key format is not recognized. Replace it in AI settings.", "invalid"],
+  invalid_api_key: ["Groq did not accept this key. Check or replace it in AI settings.", "invalid"],
   quota_exceeded: ["Your Groq account has reached its quota. Check your account before trying again.", "limited"],
   rate_limited: ["The request limit was reached. Wait before trying again, or check your Groq account limits.", "limited"],
   provider_timeout: ["Groq took too long to respond. Please try again later.", "unavailable"],
@@ -113,8 +114,8 @@ export default function Insights({
     <div className="two-columns insights-grid">
       <Panel
         title="A little context goes a long way"
-        eyebrow="GROQ AI EXPLANATIONS"
-        action={<Sparkles className="teal" size={23} />}
+        eyebrow="Groq AI explanations"
+        action={<Sparkles size={20} aria-hidden="true" />}
       >
         <p className="panel-description">
           Ask about your current indicators and results. The
@@ -158,6 +159,7 @@ export default function Insights({
             rows={4}
             maxLength={500}
             required
+            aria-describedby="ai-question-count"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
           />
@@ -171,11 +173,11 @@ export default function Insights({
               />
               Include current scenario
             </label>
-            <span>{question.length}/500</span>
+            <span id="ai-question-count">{question.length} of 500 characters</span>
           </div>
           <div className="ai-key-prompt">
             <p>{configured ? "Your personal key is available for this tab." : "Add your personal Groq key to use AI explanations."}</p>
-            <button type="button" className="text-button" onClick={openSettings}><KeyRound size={16} /> AI Settings</button>
+            <button type="button" className="text-button" onClick={openSettings}><KeyRound size={16} aria-hidden="true" /> AI settings</button>
           </div>
           <button
             className="button"
@@ -183,9 +185,9 @@ export default function Insights({
             type="submit"
           >
             {busy ? (
-              <LoaderCircle size={17} className="spin" />
+              <LoaderCircle size={18} className="spin" aria-hidden="true" />
             ) : (
-              <Sparkles size={17} />
+              <Sparkles size={18} aria-hidden="true" />
             )}{" "}
             {busy ? "Preparing an explanation…" : "Generate explanation"}
           </button>
@@ -210,7 +212,7 @@ export default function Insights({
           {answer && (
             <div className="ai-answer">
               <span className="eyebrow">
-                AI-GENERATED EXPLANATION · CHECK AGAINST RESULTS
+                AI-generated explanation · check against results
               </span>
               <Explanation text={answer} />
             </div>
@@ -219,7 +221,7 @@ export default function Insights({
       </Panel>
       <Panel
         title="The evidence in your question"
-        eyebrow="LOCAL MODEL SUMMARY"
+        eyebrow="Local model summary"
       >
         <Score value={base} />
         <DimensionBars input={baseline} />
@@ -236,7 +238,8 @@ export default function Insights({
         )}
         <Notice>
           AI text can contain errors. It cannot establish causality, predict
-          policy outcomes or supply a verified confidence interval. The server
+          policy outcomes or supply a verified confidence interval
+          <InfoTooltip id="confidence_interval" />. The server
           recomputes the displayed inputs and results before asking Groq.
         </Notice>
         <p className="caption">

@@ -109,7 +109,6 @@ test("dark theme remains accessible on every route and expanded technical detail
     "predict",
     "scenarios",
     "insights",
-    "evaluation",
   ]) {
     await page.goto("/#" + route);
     await expect(page.locator("main h1")).toBeVisible();

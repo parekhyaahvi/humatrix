@@ -10,7 +10,7 @@
 | Understand | Explicitly generate an explanation | Server-recomputed evidence sent to Groq; clear success, credential, limit or availability feedback |
 | Manage key | Change/remove it or refresh | Local key/answer cleared as appropriate; refreshing requires key entry again |
 | Review | Open Methodology | Measured evaluation, model selection, formula and limitations |
-| Share | Export a data table or result | Labeled JSON with source/model context and no credential |
+| Share | Export a data table, result or scenario comparison | Labeled JSON with source/model context, or CSV for spreadsheets; no credential |
 
 Core exploration, prediction and scenarios need no account or API key. Mobile visitors use the top navigation dropdown and retain access to AI Settings. The website explains that its hosting server receives the key for requested AI operations; visitors should only enter keys on sites they trust. The current Chrome workflow, mobile and personal-key checks are recorded in folder 6. Broader human device testing remains useful.
 ## Phase 4 functional repair - 28 October 2026

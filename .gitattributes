@@ -1,0 +1,3 @@
+# Keep the pinned UNDP source byte-exact (official release uses CRLF line endings).
+# Its SHA-256 is recorded in public/data/evaluation.json and checked by tests/inference.test.mjs.
+8-Project-Demonstration/data/raw/undp_hdr2025.csv -text

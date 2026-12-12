@@ -1,22 +1,23 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { KeyRound, Menu, Moon, Sun, X } from 'lucide-react';
+import BrandMark from './BrandMark';
+import type { PageId } from './types';
 
 interface NavbarProps {
-  page: string;
+  page: PageId;
   dark: boolean;
   onTheme: () => void;
-  onNavigate: (page: string) => void;
+  onNavigate: (page: PageId) => void;
   onSettings: () => void;
   configured: boolean;
 }
 
-const pages = [
+const pages: { id: PageId; label: string }[] = [
   { id: 'overview', label: 'Home' },
-  { id: 'explore', label: 'Explore Data' },
-  { id: 'predict', label: 'HDI Predictor' },
+  { id: 'explore', label: 'Explore data' },
+  { id: 'predict', label: 'HDI predictor' },
   { id: 'scenarios', label: 'Scenarios' },
-  { id: 'evaluation', label: 'Methodology' },
 ];
 
 export default function Navbar({
@@ -80,7 +81,7 @@ export default function Navbar({
   }, [open]);
 
   // Handle navigation.
-  const navigate = (id: string) => {
+  const navigate = (id: PageId) => {
     setOpen(false);
     onNavigate(id);
   };
@@ -96,26 +97,7 @@ export default function Navbar({
           onClick={() => navigate('overview')}
           aria-label="Humatrix home"
         >
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 32 32"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path
-              d="M16 4L28 26H21.5L16 15.5L10.5 26H4L16 4Z"
-              fill="currentColor"
-            />
-            <circle
-              cx="16"
-              cy="23"
-              r="3"
-              fill="currentColor"
-            />
-          </svg>
+          <BrandMark size={30} />
 
           <span className="brand-name">Humatrix</span>
         </a>
@@ -144,24 +126,24 @@ export default function Navbar({
         {/* Navigation Actions */}
         <div className="nav-actions">
 
-          {/* AI Settings */}
+          {/* AI settings */}
           <button
             type="button"
             className={`icon-button api-settings-button ${
               configured ? 'is-configured' : ''
             }`}
-            aria-label="AI Settings"
+            aria-label="AI settings"
             title={
               configured
-                ? 'AI Settings · personal key configured'
-                : 'AI Settings · add your Groq key'
+                ? 'AI settings · personal key configured'
+                : 'AI settings · add your Groq key'
             }
             onClick={() => {
               setOpen(false);
               onSettings();
             }}
           >
-            <KeyRound size={19} />
+            <KeyRound size={20} aria-hidden="true" />
 
             {configured && (
               <span className="connection-dot" />
@@ -185,9 +167,9 @@ export default function Navbar({
             onClick={onTheme}
           >
             {dark ? (
-              <Sun size={19} />
+              <Sun size={20} aria-hidden="true" />
             ) : (
-              <Moon size={19} />
+              <Moon size={20} aria-hidden="true" />
             )}
           </button>
 
@@ -204,9 +186,9 @@ export default function Navbar({
             onClick={() => setOpen((previous) => !previous)}
           >
             {open ? (
-              <X size={22} />
+              <X size={20} aria-hidden="true" />
             ) : (
-              <Menu size={22} />
+              <Menu size={20} aria-hidden="true" />
             )}
           </button>
 

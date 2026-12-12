@@ -1,5 +1,7 @@
 # Verification record - final cleanup
 
+> Historical record of the 28 October 2026 cyan build. The current website is verified in [Redesign Verification](<Redesign Verification.md>) (4 December 2026).
+
 Checked on 28 October 2026. The cleanup preserves the finished cyan website and existing model; no retraining, push or deployment was performed. Machine-readable results are in [verification.json](<verification.json>).
 
 | Check | Final cleanup result |

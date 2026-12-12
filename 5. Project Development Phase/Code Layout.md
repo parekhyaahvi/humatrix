@@ -7,14 +7,21 @@
     AIContext.tsx       Active-tab personal key and request cancellation
     AISettings.tsx      Personal-key dialog, privacy notice and status
     useReducedMotion.ts Motion preference for charts and interactions
+    BrandMark.tsx       Triad brand mark
+    DimensionGlyph.tsx  Health, education and income icons
+    ErrorBoundary.tsx   Recoverable message if a page fails
+    chartTheme.ts       Shared chart colours, formats and media-query hook
+    csv.ts              CSV export (RFC 4180, formula-injection guard)
+    styles/             Design tokens, base, layout, components, charts, pages, AI, responsive
+  public/theme-init.js  Applies the saved or system theme before first paint
   shared/inference.mjs  Schema, validation, transformations, estimator, formula
   api/insights.mjs      Personal-key Groq gateway with recomputed model evidence
   scripts/dev.mjs      Local Vite and API adapter
   ml/                  Existing trainer, pinned requirements, verified download
   public/data/         Model, observations, evaluation and parity fixtures
-  public/hdi-logo.svg   Original three-dimension brand mark and favicon
+  public/hdi-logo.svg   Triad brand mark used as the favicon
   data/                Required training datasets and official processed panel
-  tests/               Preserved Node and browser test files
+  tests/               Node and browser tests (browser/redesign.spec.ts added December 2026)
   vercel.json          Static build and Node function configuration
 ```
 

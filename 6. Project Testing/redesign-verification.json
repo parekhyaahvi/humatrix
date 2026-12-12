@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-04",
+  "phase": "HUMATRIX redesign, milestones M1-M6",
+  "environment": {
+    "node": "24.15.0",
+    "npm": "11.12.1",
+    "chrome": "158.0.8127.89",
+    "playwright": "1.64.1"
+  },
+  "baseline": {
+    "typecheck": "passed",
+    "lint": "passed",
+    "nodeTests": { "passed": 21, "failed": 1, "failure": "source checksum: pinned hash is of the CRLF release; checkout had LF" },
+    "build": "passed",
+    "browser": { "passed": 10, "failed": 1, "failure": "light-theme color-contrast on Home (19 elements)" },
+    "production": { "passed": 1, "failed": 0 }
+  },
+  "final": {
+    "run": "2026-12-04 23:48 local time, after documentation updates; no code changes since the M6 run, which gave the same counts",
+    "typecheck": "passed",
+    "lint": "passed",
+    "nodeTests": { "passed": 22, "failed": 0, "parityCases": 1407 },
+    "build": "passed",
+    "browser": { "passed": 35, "failed": 0, "existing": 11, "new": 24 },
+    "production": { "passed": 1, "failed": 0 }
+  },
+  "testChanges": {
+    "modified": [
+      { "file": "tests/browser/app.spec.ts", "change": "two heading assertions: 'Evidence behind the estimate.' -> 'Methodology' (exact), 'From indicators to insight.' -> 'HDI predictor'" },
+      { "file": "tests/browser/production.spec.ts", "change": "one heading assertion: 'From indicators to insight.' -> 'HDI predictor'" }
+    ],
+    "added": ["tests/browser/redesign.spec.ts (24 tests)"],
+    "unchanged": ["tests/*.test.mjs", "tests/browser/explorer.spec.ts", "tests/browser/visualizations.spec.ts", "tests/browser/helpers.ts"]
+  },
+  "accessibility": {
+    "axe": "0 violations; 6 routes x light/dark, details expanded, AI dialog open; tags wcag2a, wcag2aa, wcag21aa, wcag22aa",
+    "keyboard": "visible focus on every tab stop; skip link first; focus moves to H1 on route change",
+    "forms": "aria-invalid, aria-describedby, polite live region, Calculate disabled when invalid",
+    "reducedMotion": "no running animations",
+    "colorVision": "dimension colours >= Delta E2000 20 apart under simulated protan, deutan and tritan vision"
+  },
+  "responsive": {
+    "widths": [390, 768, 1440],
+    "themes": ["light", "dark"],
+    "result": "no page overflow, clipped text or off-screen content; menu and dialog fit at 390 px"
+  },
+  "performance": {
+    "gzipKB": {
+      "baseline": { "appJs": 86.02, "chartsJs": 123.69, "css": 10.04 },
+      "final": { "appJs": 89.51, "chartsJs": 124.11, "css": 11.46 }
+    },
+    "fontsKBTypicalPage": 85,
+    "cspViolations": 0,
+    "maxCumulativeLayoutShift": 0.013,
+    "longestLoadTaskMs": 126
+  },
+  "dataFix": {
+    "file": "8-Project-Demonstration/data/raw/undp_hdr2025.csv",
+    "change": "restored official CRLF bytes; SHA-256 now matches public/data/evaluation.json",
+    "gitattributes": "8-Project-Demonstration/data/raw/undp_hdr2025.csv -text"
+  },
+  "protectedFilesUnchanged": [
+    "shared/inference.mjs", "api/insights.mjs", "src/AIContext.tsx", "vercel.json", "scripts/dev.mjs",
+    "public/data/*", "data/processed/*", "data/raw/raw_hdi_data.csv", "ml/*"
+  ],
+  "screenshots": [
+    "humatrix-home.png", "humatrix-home-walkthrough.png", "humatrix-explore.png", "humatrix-explore-table.png",
+    "humatrix-predictor-dark.png", "humatrix-scenarios.png", "humatrix-methodology-dark.png",
+    "humatrix-explore-mobile-dark.png", "humatrix-ai-settings-mobile.png",
+    "humatrix-ai-explanations.png", "humatrix-ai-explanations-dark.png", "humatrix-home-mobile.png",
+    "humatrix-predictor-mobile-dark.png"
+  ],
+  "limitations": [
+    "No Vercel deployment and no live Groq request; AI responses used intercepted fixtures",
+    "Chrome only",
+    "npm audit: 8 advisories (7 moderate, 1 critical) not reviewed",
+    "Folder 7 report and presentation describe the earlier build and were not regenerated",
+    "Nothing committed or pushed"
+  ]
+}

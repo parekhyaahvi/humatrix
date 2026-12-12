@@ -21,38 +21,17 @@ export type Model = {
   ranges: Record<keyof Inputs, [number, number]>;
   trees?: unknown[];
 };
-export type Metrics = { mae: number; rmse: number; r2: number };
-export type Evaluation = {
-  name: string;
+/** Every routable page. The hash (#overview, #explore, …) must be one of these. */
+export type PageId = "overview" | "explore" | "predict" | "scenarios" | "insights";
+/** Dataset facts the pages display, read from public/data/evaluation.json. */
+export type DatasetSummary = {
   dataset: string;
   source: string;
-  sourcePage: string;
-  sha256: string;
   rows: number;
-  countries: number;
-  latestCountries: number;
   years: number[];
-  droppedRows: number;
-  versions: Record<string, string>;
-  selection: string;
-  split: {
-    train: number;
-    validation: number;
-    test: number;
-    groups: Record<string, string[]>;
-  };
-  comparison: (Metrics & { name: string })[];
-  test: Metrics;
-  formula: Metrics;
-  temporal: Metrics;
-  importance: { feature: string; value: number; std: number }[];
-  residuals: { actual: number; predicted: number }[];
-  limitations: string[];
-  parityCases: number;
-  syntheticAudit: Record<string, Metrics>;
 };
 export type Assets = {
   countries: Country[];
   model: Model;
-  evaluation: Evaluation;
+  dataset: DatasetSummary;
 };

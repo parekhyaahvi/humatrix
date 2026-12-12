@@ -2,7 +2,7 @@
 
 ## Phase 3 public website and personal-key AI
 
-The current interface uses a compact top navbar, an original SVG logo/favicon and centralized cyan design tokens. Home, Explore Data, HDI Predictor, Scenarios and Methodology replace the workspace-style presentation. Mobile navigation opens as a dropdown. Shared footer attribution is **Created by Madireddy Meena Mahanth Harinadh ❤️**. CSS transitions and the reduced-motion hook keep motion optional.
+The current interface uses a compact top navbar, a triad SVG mark/favicon and the HUMATRIX design tokens (December 2026; the Phase 3 interface used a cyan palette). Home, Explore Data, HDI Predictor, Scenarios and Methodology replace the workspace-style presentation. Mobile navigation opens as a dropdown. The footer no longer carries a creator attribution line. CSS transitions and the reduced-motion hook keep motion optional.
 
 `AIContext.tsx` keeps each visitor's key in tab memory. `AISettings.tsx` provides a masked native dialog with show/hide, use/change/remove controls and status feedback. Saving a key makes no provider request. `Insights.tsx` sends `X-Groq-API-Key` only when the visitor explicitly generates an explanation. Replacement/removal cancels pending browser work and clears the answer; an already transmitted request cannot be recalled. Refresh clears the key. Theme preference is stored separately.
 

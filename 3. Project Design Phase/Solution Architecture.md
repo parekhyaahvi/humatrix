@@ -34,11 +34,11 @@ flowchart LR
 
 
 
-`src/App.tsx` owns route navigation and shared baseline/scenario state. `Navbar.tsx` renders the horizontal top navigation and compact mobile dropdown. Home, Explore Data, HDI Predictor, Scenarios and Methodology use centralized cyan light/dark tokens; the original `public/hdi-logo.svg` also serves as the favicon. A shared footer supplies the required creator attribution.
+`src/App.tsx` owns route navigation, page titles, focus on navigation and shared baseline/scenario state. `Navbar.tsx` renders the horizontal top navigation and compact mobile dropdown. All pages use the HUMATRIX tokens in `src/styles/tokens.css` (light and dark); `public/theme-init.js` applies the saved or system theme before first paint. `src/BrandMark.tsx` draws the triad mark, and `public/hdi-logo.svg` is the same mark as the favicon. `src/ErrorBoundary.tsx` keeps a failed page from blanking the site. The footer shows the brand, data vintage, a methodology link and the source; it carries no creator attribution line.
 
 
 
-Page modules render analytics, prediction, comparisons, explanations and methodology. `components.tsx` supplies controls and result displays; `Trend.tsx` shares historical charts and exact-value tables. `Explanation.tsx` renders safe React text, emphasis and lists. `useReducedMotion.ts` coordinates optional chart motion with the CSS reduced-motion rules.
+Page modules render analytics, prediction, comparisons, explanations and methodology. `components.tsx` supplies controls and result displays; `Trend.tsx` shares historical charts and exact-value tables; `chartTheme.ts` holds shared chart colours and number formats; `DimensionGlyph.tsx` draws the three dimension icons; `csv.ts` writes CSV exports. `Explanation.tsx` renders safe React text, emphasis and lists. `useReducedMotion.ts` coordinates optional chart motion with the CSS reduced-motion rules.
 
 
 

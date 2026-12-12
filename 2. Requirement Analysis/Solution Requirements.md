@@ -4,13 +4,13 @@ These requirements describe the finished public website. Original internship rec
 
 | ID | Requirement | Implemented behavior / acceptance target |
 | --- | --- | --- |
-| FR1 | Explore traceable published data | Country/year/region selection, exact records, comparisons, trends and JSON export; missing years are explicit |
+| FR1 | Explore traceable published data | Country/year/region selection, exact records, comparisons, trends, sortable table with rank, and JSON/CSV export; missing years are explicit |
 | FR2 | Genuine model inference | Existing exported estimator and four validated inputs; no retraining or hardcoded scores |
 | FR3 | Explain calculated results | Category, dimensions, formula reference, sensitivity and range warnings |
 | FR4 | Compare scenarios | Separate baseline and edited indicators, hypothetical differences and reset |
 | FR5 | Optional personal-key AI | AI Settings, masked key, explicit generate request and server-recomputed evidence |
 | FR6 | Evaluation transparency | Existing model selection, holdout metrics, formula and temporal context |
-| UX1 | Public website identity | Cyan design system, original SVG logo, top navbar and no permanent sidebar/profile block |
+| UX1 | Public website identity | HUMATRIX design system (ledger neutrals, one identity colour per HDI dimension, self-hosted Newsreader and Source Sans 3), triad SVG mark, top navbar and no permanent sidebar/profile block |
 | UX2 | Clear navigation | Home, Explore Data, HDI Predictor, Scenarios and Methodology; compact mobile dropdown |
 | UX3 | Responsive and accessible controls | Fluid layouts, touch targets, keyboard focus, dialog dismissal, chart alternatives and reduced motion |
 | SEC1 | Per-visitor key isolation | Active-tab memory only; no credential storage, URL parameters, analytics or console output |
@@ -29,3 +29,8 @@ Saving a key configures local state; it does not verify Groq access. Refreshing 
 Historical plots must have a nonzero drawing viewport, readable axes and real points. Observation year limits the trend through that year; missing calendar years remain null gaps. One-year ranges show points, duplicate country selections show one series, and unavailable ranges show an explicit empty state. Exports match visible table filters. Personal-key behavior must be verified with clearly identified fixtures; live-provider success is a separate claim.
 
 See the current verification record in `6. Project Testing` and the updated academic report in folder 7.
+
+
+## HUMATRIX redesign - 4 December 2026
+
+UX1 changed from the earlier cyan identity to the HUMATRIX design system. UX3 now also requires WCAG 2.2 AA contrast in both themes, no text below 14 px, a visible focus indicator on every control, focus and tab-title updates on navigation, announced validation errors and no layout shift while data loads. FR1 gained a sortable country table with rank and CSV export alongside JSON; the predictor and scenario comparison also export CSV. No requirement was removed. Results are in [Redesign Verification](<../6. Project Testing/Redesign Verification.md>).

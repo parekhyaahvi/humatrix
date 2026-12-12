@@ -32,6 +32,9 @@ import {
 } from "../components";
 import type { Assets, Inputs } from "../types";
 import useReducedMotion from "../useReducedMotion";
+import InfoTooltip from "../InfoTooltip";
+import { downloadCSV, toCSV } from "../csv";
+import { axisProps, chartColors, formatEffect, formatTick, gridProps, chartAnimationMs } from "../chartTheme";
 export default function Predictor({
   assets,
   country,
@@ -63,21 +66,28 @@ export default function Predictor({
   const valid = !Object.keys(validateInputs(draft)).length;
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline);
   const result = predict(assets.model, baseline);
+  const formula = formulaHDI(baseline) as number;
+  const gap = result - formula;
   const effects = sensitivity(assets.model, baseline);
   return (
     <>
       <div className="two-columns predictor-grid">
         <Panel
           title="Start with four indicators"
-          eyebrow="01 / INPUTS"
-          action={<span className="pill subtle">4 model features</span>}
+          eyebrow="01 / Inputs"
+          action={
+            <span className="panel-action-info">
+              <span className="pill subtle">4 model features</span>
+              <InfoTooltip id="model_features" />
+            </span>
+          }
         >
           <CountrySelect
             id="predict-country"
             countries={assets.countries}
             value={country}
             onChange={onCountry}
-            label="Load a published 2023 country preset"
+            label={`Load a published ${assets.dataset.years[1]} country preset`}
           />
           <p className="caption">
             Starting country:{" "}
@@ -94,7 +104,7 @@ export default function Predictor({
             <IndicatorForm input={draft} onChange={setDraft} prefix="predict" />
             <div className="form-actions">
               <button type="submit" className="button" disabled={!valid}>
-                <Activity size={17} />
+                <Activity size={18} aria-hidden="true" />
                 Calculate HDI estimate
               </button>
               <Reset onClick={() => setDraft({ ...preset })} />
@@ -103,12 +113,13 @@ export default function Predictor({
           <p className="caption">
             Preset inputs are rounded to two decimals. Editing values creates a
             hypothetical set of indicators. Mean and expected schooling describe
-            different age cohorts and are validated independently.
+            different age cohorts
+            <InfoTooltip id="age_cohorts" /> and are validated independently.
           </p>
         </Panel>
         <Panel
           title="Your model result"
-          eyebrow="02 / ESTIMATE"
+          eyebrow="02 / Estimate"
           className="result-panel"
         >
           <div aria-live="polite">
@@ -125,7 +136,7 @@ export default function Predictor({
             )}
             {ran && !dirty && (
               <p className="success-note">
-                <Check size={16} />
+                <Check size={16} aria-hidden="true" />
                 Calculated from your current inputs
               </p>
             )}
@@ -144,12 +155,25 @@ export default function Predictor({
               ))}
             </dl>
           </details>
-          <div className="formula-comparison">
-            <span>
-              Formula reference
+          <div className="estimate-compare">
+            <div>
+              <span className="term-label">
+                Model estimate
+                <InfoTooltip id="model_vs_formula" />
+              </span>
+              <strong>{result.toFixed(3)}</strong>
+              <small>{assets.model.name}</small>
+            </div>
+            <div>
+              <span>Formula reference</span>
+              <strong>{formula.toFixed(3)}</strong>
               <small>Calculated directly from the same inputs</small>
-            </span>
-            <strong>{formulaHDI(baseline).toFixed(3)}</strong>
+            </div>
+            <p>
+              {Math.abs(gap) < 0.0005
+                ? "The model and the formula agree to three decimals."
+                : `The model is ${Math.abs(gap).toFixed(3)} ${gap > 0 ? "above" : "below"} the formula for these inputs.`}
+            </p>
           </div>
           <DomainNotice model={assets.model} input={baseline} />
           <Notice>
@@ -158,11 +182,11 @@ export default function Predictor({
             appropriate reference when all four inputs are known.
           </Notice>
           <div className="stack-actions">
-            <button className="button" onClick={onScenario}>
-              Explore a scenario <ArrowRight size={16} />
+            <button className="button secondary" onClick={onScenario}>
+              Explore a scenario <ArrowRight size={16} aria-hidden="true" />
             </button>
             <button className="button secondary" onClick={onInsights}>
-              <Sparkles size={16} />
+              <Sparkles size={16} aria-hidden="true" />
               Explain this result
             </button>
           </div>
@@ -172,44 +196,68 @@ export default function Predictor({
               document.getElementById("predict-life_expectancy")?.focus()
             }
           >
-            Adjust inputs & run again <ArrowRight size={16} />
+            Adjust inputs & run again <ArrowRight size={16} aria-hidden="true" />
           </button>
-          <button
-            className="text-button"
-            onClick={() =>
-              downloadJSON(
-                {
-                  kind: "Model estimate",
-                  model: assets.model.name,
-                  input: baseline,
-                  predictedHDI: result,
-                  formulaReference: formulaHDI(baseline),
-                },
-                "hdi-model-result.json",
-              )
-            }
-          >
-            <Download size={15} />
-            Export result
-          </button>
+          <div className="export-row" role="group" aria-labelledby="export-label">
+            <span id="export-label">Export this result</span>
+            <button
+              className="text-button"
+              onClick={() =>
+                downloadJSON(
+                  {
+                    kind: "Model estimate",
+                    model: assets.model.name,
+                    input: baseline,
+                    predictedHDI: result,
+                    formulaReference: formula,
+                  },
+                  "hdi-model-result.json",
+                )
+              }
+            >
+              <Download size={16} aria-hidden="true" />
+              Export result
+            </button>
+            <button
+              className="text-button"
+              onClick={() =>
+                downloadCSV(
+                  toCSV(
+                    [...fields.map((f) => f.key), "model", "predicted_hdi", "formula_reference_hdi"],
+                    [[
+                      ...fields.map((f) => baseline[f.key as keyof Inputs]),
+                      assets.model.name,
+                      result,
+                      formula,
+                    ]],
+                  ),
+                  "hdi-model-result.csv",
+                )
+              }
+            >
+              <Download size={16} aria-hidden="true" />
+              Download CSV
+            </button>
+          </div>
         </Panel>
       </div>
       <details className="technical-details">
         <summary>Explore model sensitivity & input effects</summary>
         <Panel
           title="How the model responds to your inputs"
-          eyebrow="LOCAL SENSITIVITY"
+          eyebrow="Local sensitivity"
         >
           <p className="panel-description">
             Each bar shows how the prediction changes when one current input is
-            replaced with its training median, keeping the other three fixed.
+            replaced with its training median
+            <InfoTooltip id="local_sensitivity" />, keeping the other three fixed.
             Positive means the current value raises the estimate relative to
             that replacement.
           </p>
           <div className="two-columns">
             <div
               className="chart"
-              role="img"
+              role="figure"
               aria-label="One-feature replacement sensitivity, with exact values in the adjacent table"
             >
               <ResponsiveContainer width="100%" height="100%">
@@ -218,23 +266,24 @@ export default function Predictor({
                   layout="vertical"
                   margin={{ left: 35, right: 25 }}
                 >
-                  <CartesianGrid horizontal={false} strokeDasharray="3 5" />
+                  <CartesianGrid horizontal={false} {...gridProps} />
                   <XAxis
                     type="number"
-                    tickFormatter={(v) => Number(v).toLocaleString("en-US", { maximumSignificantDigits: 3 })}
+                    tickFormatter={formatTick}
+                    {...axisProps}
                   />
                   <YAxis
                     type="category"
                     dataKey="name"
-                    width={125}
-                    tickLine={false}
+                    width={150}
                     axisLine={false}
+                    {...axisProps}
                   />
-                  <Tooltip formatter={(v) => Number(v).toFixed(4)} />
-                  <ReferenceLine x={0} stroke="var(--chart-muted)" />
+                  <Tooltip formatter={formatEffect} />
+                  <ReferenceLine x={0} stroke={chartColors.baseline} />
                   <Bar
                     isAnimationActive={!reducedMotion}
-                    animationDuration={450}
+                    animationDuration={chartAnimationMs}
                     dataKey="value"
                     name="HDI difference"
                     radius={4}
@@ -242,14 +291,20 @@ export default function Predictor({
                     {effects.map((e) => (
                       <Cell
                         key={e.key}
-                        fill={e.value >= 0 ? "var(--chart-primary)" : "var(--chart-negative)"}
+                        fill={e.value >= 0 ? chartColors.primary : chartColors.negative}
                       />
                     ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
-            </div>
-            <div className="table-scroll">
+          </div>
+          <div>
+            <div
+              className="table-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="Model sensitivity values"
+            >
               <table>
                 <thead>
                   <tr>
@@ -268,13 +323,14 @@ export default function Predictor({
                   ))}
                 </tbody>
               </table>
-              <p className="caption">
-                These effects are neither SHAP values nor additive
-                contributions. Correlated indicators and unrealistic
-                combinations can make them misleading. No causal interpretation.
-              </p>
+            </div>
+            <div className="caption" style={{ textAlign: "left", marginTop: "8px", paddingLeft: "13px" }}>
+              <div>These effects are neither SHAP values
+              <InfoTooltip id="shap_values" /> nor additive contributions.
+              Correlated indicators and unrealistic combinations can make them misleading. No causal interpretation.</div>
             </div>
           </div>
+        </div>
         </Panel>
       </details>
     </>

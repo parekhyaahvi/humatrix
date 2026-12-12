@@ -1,21 +1,48 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LoaderCircle, X } from "lucide-react";
 import Navbar from "./Navbar";
+import BrandMark from "./BrandMark";
+import ErrorBoundary from "./ErrorBoundary";
 import { AIProvider, useAI } from "./AIContext";
 import AISettings from "./AISettings";
 import { SourceLink, presetInputs } from "./components";
-import type { Assets, Inputs } from "./types";
+import type { Assets, Inputs, PageId } from "./types";
 import Overview from "./pages/Overview";
 import Explorer from "./pages/Explorer";
 import Predictor from "./pages/Predictor";
 import Scenarios from "./pages/Scenarios";
 import Insights from "./pages/Insights";
-import EvaluationView from "./pages/EvaluationView";
-const pageIds = ["overview", "explore", "predict", "scenarios", "evaluation", "insights"];
-const initialPage = () =>
-  pageIds.includes(location.hash.slice(1))
-    ? location.hash.slice(1)
-    : "overview";
+const pageIds: PageId[] = ["overview", "explore", "predict", "scenarios", "insights"];
+// Page H1s match the navigation; Home's H1 lives in its hero (Overview.tsx).
+const pageCopy: Record<PageId, { title?: string; lead?: string; documentTitle: string }> = {
+  overview: { documentTitle: "HUMATRIX · Human development analytics" },
+  explore: {
+    title: "Explore data",
+    lead: "Compare published HDI and its four indicators across countries, regions and years.",
+    documentTitle: "Explore data · HUMATRIX",
+  },
+  predict: {
+    title: "HDI predictor",
+    lead: "Estimate HDI from four indicators with the trained model, and compare it with the official formula.",
+    documentTitle: "HDI predictor · HUMATRIX",
+  },
+  scenarios: {
+    title: "Scenarios",
+    lead: "Change the indicators and see how the model's estimate responds. A hypothetical comparison, not a forecast.",
+    documentTitle: "Scenarios · HUMATRIX",
+  },
+  insights: {
+    title: "AI explanations",
+    lead: "Ask Groq to explain your results in plain language, using your own API key.",
+    documentTitle: "AI explanations · HUMATRIX",
+  },
+};
+const isPageId = (id: string): id is PageId => (pageIds as string[]).includes(id);
+// Any unknown hash, including removed routes, opens Home.
+const initialPage = (): PageId => {
+  const id = location.hash.slice(1);
+  return isPageId(id) ? id : "overview";
+};
 
 export default function App() {
   const [assets, setAssets] = useState<Assets | null>(null);
@@ -31,8 +58,9 @@ export default function App() {
         return res.json();
       }),
     )
-      .then(([countries, model, evaluation]) =>
-        setAssets({ countries, model, evaluation }),
+      // evaluation.json also carries the dataset summary every page shows.
+      .then(([countries, model, dataset]) =>
+        setAssets({ countries, model, dataset }),
       )
       .catch((e) => {
         if (e.name !== "AbortError")
@@ -45,8 +73,8 @@ export default function App() {
   if (!assets)
     return (
       <div className="loading-shell">
-        <img src="/hdi-logo.svg" alt="" width="64" height="64"/>
-        <h1>Humatrix</h1>
+        <BrandMark size={64} />
+        <h1 className="brand-name">Humatrix</h1>
         {error ? (
           <>
             <p role="alert">{error}</p>
@@ -56,7 +84,7 @@ export default function App() {
           </>
         ) : (
           <p role="status">
-            <LoaderCircle className="spin" size={18} />
+            <LoaderCircle className="spin" size={16} aria-hidden="true" />
             Loading country data and verified model…
           </p>
         )}
@@ -70,16 +98,13 @@ function Website({ assets }: { assets: Assets }) {
     countries.find((c) => c.iso3 === "IND") || countries[0];
   const [page, setPage] = useState(initialPage);
   const { configured, settingsOpen, openSettings } = useAI();
-  const [dark, setDark] = useState(() => {
-    try {
-      return localStorage.getItem("hdi-theme") === "dark";
-    } catch {
-      return false;
-    }
-  });
+  // public/theme-init.js has already applied the stored or system theme before first paint.
+  const [dark, setDark] = useState(
+    () => document.documentElement.dataset.theme === "dark",
+  );
   const [aiOpen, setAiOpen] = useState(false);
   const [preset, setPreset] = useState<Inputs>(presetInputs(defaultCountry));
-  const [presetYear, setPresetYear] = useState(2023);
+  const [presetYear, setPresetYear] = useState(defaultCountry.year);
   const [explorerCountry, setExplorerCountry] = useState(defaultCountry.iso3);
   const [country, setCountry] = useState(defaultCountry.iso3);
   const selected = countries.find((c) => c.iso3 === explorerCountry)!;
@@ -91,8 +116,12 @@ function Website({ assets }: { assets: Assets }) {
     presetInputs(defaultCountry),
   );
   const [ran, setRan] = useState(false);
+  // Set by user navigation (links, buttons, back/forward), never by the first load,
+  // so keyboard and screen-reader users land on the new page's H1.
+  const routeChanged = useRef(false);
   useEffect(() => {
     const listener = () => {
+      routeChanged.current = true;
       setPage(initialPage());
       setAiOpen(false);
       window.scrollTo(0, 0);
@@ -101,14 +130,39 @@ function Website({ assets }: { assets: Assets }) {
     return () => removeEventListener("hashchange", listener);
   }, []);
   useEffect(() => {
+    document.title = pageCopy[page].documentTitle;
+    if (!routeChanged.current) return;
+    routeChanged.current = false;
+    document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
+  }, [page]);
+  useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
+  }, [dark]);
+  // Follow the operating system until the visitor makes an explicit choice.
+  useEffect(() => {
+    const query = matchMedia("(prefers-color-scheme: dark)");
+    const follow = (event: MediaQueryListEvent) => {
+      try {
+        if (localStorage.getItem("hdi-theme")) return;
+      } catch {
+        /* Storage unavailable: keep following the system. */
+      }
+      setDark(event.matches);
+    };
+    query.addEventListener("change", follow);
+    return () => query.removeEventListener("change", follow);
+  }, []);
+  const toggleTheme = () => {
+    const next = !dark;
+    setDark(next);
     try {
-      localStorage.setItem("hdi-theme", dark ? "dark" : "light");
+      localStorage.setItem("hdi-theme", next ? "dark" : "light");
     } catch {
       /* Preferences are optional. */
     }
-  }, [dark]);
-  const navigate = (id: string) => {
+  };
+  const navigate = (id: PageId) => {
+    routeChanged.current = true;
     location.hash = id;
     setPage(id);
     setAiOpen(false);
@@ -117,39 +171,16 @@ function Website({ assets }: { assets: Assets }) {
   const useCountry = (id: string) => {
     const c = countries.find((c) => c.iso3 === id)!;
     setCountry(id);
-    setPresetYear(2023);
+    setPresetYear(c.year);
     setPreset(presetInputs(c));
     setDraft(presetInputs(c));
     setBaseline(presetInputs(c));
     setScenario(presetInputs(c));
     setRan(false);
   };
-  const titles: Record<string, [string, string]> = {
-    explore: [
-      "A world of development, explored.",
-      "Compare published country indicators across regions and years.",
-    ],
-    overview: [
-      "Human development, in perspective.",
-      "Explore the indicators behind a better quality of life.",
-    ],
-    predict: [
-      "From indicators to insight.",
-      "Estimate HDI with a verified machine learning model.",
-    ],
-    scenarios: [
-      "Explore what could change.",
-      "Compare hypothetical indicators, one scenario at a time.",
-    ],
-    insights: [
-      "Make the numbers make sense.",
-      "Grounded explanations of your model results, powered by Groq.",
-    ],
-    evaluation: [
-      "Evidence behind the estimate.",
-      "A transparent look at the data, methodology and model performance.",
-    ],
-  };
+  const [firstYear, lastYear] = assets.dataset.years;
+  const provenance = `${assets.dataset.dataset} · observations ${firstYear}–${lastYear}`;
+  const heading = pageCopy[page];
   return (
     <>
       <a
@@ -162,18 +193,17 @@ function Website({ assets }: { assets: Assets }) {
       >
         Skip to main content
       </a>
-      <Navbar page={page} dark={dark} onTheme={() => setDark(!dark)} onNavigate={navigate} onSettings={openSettings} configured={configured} />
+      <Navbar page={page} dark={dark} onTheme={toggleTheme} onNavigate={navigate} onSettings={openSettings} configured={configured} />
       <div className="site-content">
         <main id="main-content" tabIndex={-1} key={page}>
-          {page !== "overview" && (
+          {heading.title && (
             <div className="page-heading">
-              <div>
-                <div className="eyebrow page-kicker">HUMAN DEVELOPMENT, IN FOCUS</div>
-                <h1>{titles[page][0]}</h1>
-                <p>{titles[page][1]}</p>
-              </div>
+              <h1 tabIndex={-1}>{heading.title}</h1>
+              <p>{heading.lead}</p>
+              <p className="page-provenance">{provenance}</p>
             </div>
           )}
+          <ErrorBoundary>
           {page === "overview" && (
             <Overview
               assets={assets}
@@ -253,7 +283,7 @@ function Website({ assets }: { assets: Assets }) {
           {aiOpen && (page === "predict" || page === "scenarios") && (
             <section id="ai-context" aria-label="Contextual AI explanation">
               <button className="text-button" onClick={() => setAiOpen(false)}>
-                Close explanation panel <X size={16} />
+                Close explanation panel <X size={16} aria-hidden="true" />
               </button>
               <Insights
                 key={JSON.stringify([baseline, scenario])}
@@ -266,13 +296,18 @@ function Website({ assets }: { assets: Assets }) {
           {page === "insights" && (
             <Insights assets={assets} baseline={baseline} scenario={scenario} />
           )}
-          {page === "evaluation" && <EvaluationView assets={assets} />}
+          </ErrorBoundary>
         </main>
       </div>
       <footer className="site-footer">
-        <a className="footer-brand" href="#overview"><img src="/hdi-logo.svg" alt="" width="30" height="30" />Humatrix</a>
-      
-        <SourceLink />
+        <a className="footer-brand" href="#overview">
+          <BrandMark size={26} />
+          <span className="brand-name">Humatrix</span>
+        </a>
+        <p className="footer-vintage">{provenance}</p>
+        <nav className="footer-links" aria-label="Footer">
+          <SourceLink />
+        </nav>
       </footer>
       {settingsOpen && <AISettings />}
     </>

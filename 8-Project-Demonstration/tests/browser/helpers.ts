@@ -3,7 +3,7 @@ import { expect, type Page } from "@playwright/test";
 // Deliberately fake credential, used only with intercepted provider requests.
 export const testKey = "gsk_" + "phase4_test_only_".repeat(3);
 export async function configureKey(page: Page, value = testKey) {
-  await page.getByRole("button", { name: "AI Settings", exact: true }).first().click();
+  await page.getByRole("button", { name: "AI settings", exact: true }).first().click();
   await page.getByLabel("Your Groq API key", { exact: true }).fill(value);
   await page.getByRole("button", { name: "Use key for this tab" }).click();
   await expect(page.getByRole("status")).toContainText("Key saved for this tab");

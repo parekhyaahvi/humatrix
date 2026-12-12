@@ -37,12 +37,12 @@ test("every plot has a nonzero drawing viewport on mobile and desktop in both th
       await expect(page.locator("main h1")).toBeVisible();
       if ((await page.locator("html").getAttribute("data-theme")) !== (dark ? "dark" : "light"))
         await page.getByRole("button", { name: dark ? "Switch to dark mode" : "Switch to light mode" }).click();
-      for (const route of ["overview", "explore", "predict", "scenarios", "evaluation"]) {
+      for (const route of ["overview", "explore", "predict", "scenarios"]) {
         await page.goto(`/#${route}`);
         await expect(page.locator("main h1")).toBeVisible();
         if (route === "predict") await page.locator("details.technical-details > summary").click();
         await visiblePlot(page);
-        const selector = route === "predict" || route === "scenarios" ? ".recharts-bar-rectangle path" : route === "evaluation" ? ".recharts-scatter-symbol" : ".recharts-area-curve";
+        const selector = route === "predict" || route === "scenarios" ? ".recharts-bar-rectangle path" : ".recharts-area-curve";
         await expect(page.locator(selector).first()).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       }
@@ -64,7 +64,7 @@ test("personal keys stay in memory, show honest status, change, remove and clear
   expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toContain(testKey);
   await page.getByRole("button", { name: "Generate explanation" }).click();
   await expect(page.getByRole("alert")).toContainText("did not accept");
-  await page.getByRole("button", { name: "AI Settings", exact: true }).first().click();
+  await page.getByRole("button", { name: "AI settings", exact: true }).first().click();
   await expect(page.locator(".settings-status")).toContainText("Key was not accepted");
   await page.getByRole("button", { name: "Change key", exact: true }).click();
   const replacement = "gsk_" + "replacement_test_".repeat(3);
@@ -78,7 +78,7 @@ test("personal keys stay in memory, show honest status, change, remove and clear
   await page.getByRole("button", { name: "Generate explanation" }).click();
   await expect(page.getByRole("alert")).toContainText("request limit");
   expect(requests).toEqual([testKey, replacement]);
-  await page.getByRole("button", { name: "AI Settings", exact: true }).first().click();
+  await page.getByRole("button", { name: "AI settings", exact: true }).first().click();
   await page.getByRole("button", { name: "Remove key from this tab" }).click();
   await expect(page.locator(".settings-status")).toContainText("No personal key");
   await page.keyboard.press("Escape");

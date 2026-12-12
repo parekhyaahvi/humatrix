@@ -1,0 +1,53 @@
+/* Optional AI explanations and the native, focus-contained settings dialog. Styling only. */
+#ai-context { margin-top: var(--space-7); scroll-margin-top: 100px; }
+#ai-context > .text-button { margin-bottom: var(--space-4); }
+.prompt-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-5) 0; }
+.prompt-chips button { min-height: var(--target-min); padding: var(--space-2) var(--space-3); border: 1px solid var(--control); border-radius: var(--radius-control); color: var(--ink); background: var(--panel); font-size: var(--text-small); font-weight: 600; line-height: 1.5; text-align: left; }
+.prompt-chips button:hover { background: var(--sunken); border-color: var(--ink); }
+.question-meta { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); margin: var(--space-4) 0 var(--space-5); color: var(--muted); font-size: var(--text-small); }
+.question-meta label { display: flex; align-items: center; min-height: var(--target-min); gap: var(--space-2); color: var(--text); line-height: 1.6; }
+.question-meta > span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ai-empty { padding: var(--space-5) 0 0; margin-top: var(--space-6); border-top: 1px solid var(--rule); color: var(--muted); font-size: var(--text-ui); line-height: 1.6; }
+.ai-error, .settings-error { padding: var(--space-4) var(--space-4); margin: var(--space-5) 0 0; border: 1px solid var(--error); border-radius: var(--radius-panel); color: var(--error); background: var(--error-bg); font-size: var(--text-ui); line-height: 1.6; }
+.ai-error p { margin-top: var(--space-2); }
+.ai-answer { padding-top: var(--space-6); margin-top: var(--space-6); border-top: 1px solid var(--rule); animation: enter var(--duration-slow) var(--ease-out) both; }
+.ai-answer > .eyebrow { margin-bottom: var(--space-4); }
+.explanation-content { font-size: var(--text-body); line-height: 1.7; overflow-wrap: anywhere; }
+.explanation-content p + p, .explanation-content ul, .explanation-content ol, .explanation-content .table-scroll { margin-top: var(--space-4); }
+.explanation-content ul, .explanation-content ol { padding-left: var(--space-5); line-height: 1.8; }
+.explanation-content ul { list-style: disc; }
+.explanation-content ol { list-style: decimal; }
+.explanation-content li + li { margin-top: var(--space-1); }
+.ai-key-prompt { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4); margin: var(--space-4) 0 var(--space-5); border: 1px solid var(--rule-strong); border-radius: var(--radius-panel); background: var(--sunken); font-size: var(--text-ui); line-height: 1.6; }
+.ai-key-prompt p, .ai-key-prompt > div { flex: 1 1 220px; }
+.ai-settings-dialog { position: fixed; inset: 0; width: min(550px, calc(100% - 32px)); max-width: 550px; max-height: calc(100dvh - 40px); padding: 0; margin: auto; border: 1px solid var(--control); border-radius: var(--radius-panel); color: var(--text); background: var(--panel); box-shadow: 0 24px 64px rgb(0 0 0 / .22); overflow: auto; overscroll-behavior: contain; }
+.ai-settings-dialog[open] { animation: modal-enter var(--duration-base) var(--ease-out) both; }
+.ai-settings-dialog::backdrop { background: rgb(12 11 10 / .55); backdrop-filter: blur(3px); animation: fade-in var(--duration-base) ease both; }
+.ai-settings-dialog.is-closing { animation: modal-exit var(--duration-exit) ease both; }
+.ai-settings-dialog.is-closing::backdrop { animation: fade-out var(--duration-exit) ease both; }
+.ai-settings-card { padding: var(--space-7); }
+.settings-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-5); margin-bottom: var(--space-6); }
+.settings-heading .eyebrow { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); }
+.settings-heading h2 { font-size: var(--text-h2); letter-spacing: -.01em; }
+.settings-heading p { margin-top: var(--space-2); color: var(--muted); font-size: var(--text-ui); }
+.settings-heading .icon-button { flex-shrink: 0; }
+.settings-status { padding: var(--space-3) var(--space-4); margin-bottom: var(--space-5); border: 1px solid var(--rule); border-radius: var(--radius-panel); color: var(--text); background: var(--sunken); font-size: var(--text-ui); line-height: 1.6; }
+.settings-status strong { display: block; margin-bottom: var(--space-1); color: inherit; }
+.settings-status p { font-size: var(--text-small); }
+.settings-status[data-status="configured"] { color: var(--ink); border-color: var(--rule-strong); }
+.settings-status[data-status="connected"] { color: var(--success); background: var(--success-bg); }
+.settings-status[data-status="invalid"] { color: var(--error); background: var(--error-bg); }
+.settings-status[data-status="limited"], .settings-status[data-status="unavailable"] { color: var(--warning); background: var(--warning-bg); }
+.key-field { display: block; margin-top: var(--space-5); color: var(--ink); font-size: var(--text-small); font-weight: 600; }
+.input-wrap { position: relative; margin-top: var(--space-2); }
+.input-wrap input { padding-right: var(--space-9) !important; font-size: var(--text-ui) !important; }
+.input-wrap .icon-button { position: absolute; top: 50%; right: 1px; width: var(--target-min); height: var(--target-min); transform: translateY(-50%); border: 0; border-radius: var(--radius-control); background: transparent; }
+.settings-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-5) 0 var(--space-6); }
+.settings-actions .button { flex: 1 1 120px; }
+.settings-privacy { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4) 0 0; margin-top: var(--space-5); border-top: 1px solid var(--rule); color: var(--muted); font-size: var(--text-small); line-height: 1.7; }
+.settings-privacy > svg { flex-shrink: 0; margin-top: 2px; color: var(--ink); }
+.settings-privacy strong { color: var(--ink); }
+.settings-privacy p { margin-top: var(--space-2); }
+.settings-link { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) 0; margin-top: var(--space-3); color: var(--ink); font-size: var(--text-ui); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.settings-link:hover { text-decoration-thickness: 2px; }
+.settings-error { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); font-size: var(--text-small); }

@@ -1,4 +1,5 @@
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Download, Sparkles } from "lucide-react";
+import { downloadCSV, toCSV } from "../csv";
 import {
   Bar,
   BarChart,
@@ -24,9 +25,12 @@ import {
   DomainNotice,
   number,
   signed,
+  signedNumber,
 } from "../components";
 import type { Assets, Inputs } from "../types";
 import useReducedMotion from "../useReducedMotion";
+import InfoTooltip from "../InfoTooltip";
+import { axisProps, chartColors, formatHDI, gridProps, chartAnimationMs } from "../chartTheme";
 export default function Scenarios({
   assets,
   baseline,
@@ -54,14 +58,15 @@ export default function Scenarios({
   return (
     <>
       <Notice>
-        Hypothetical model comparison, not a causal forecast. The baseline is
+        Hypothetical model comparison, not a causal forecast
+        <InfoTooltip id="causal_forecast" />. The baseline is
         the last calculated predictor inputs (or the initial country preset).
         Changing it resets this scenario.
       </Notice>
       <div className="two-columns scenario-grid">
         <Panel
           title="Change the indicators"
-          eyebrow="SCENARIO INPUTS"
+          eyebrow="Scenario inputs"
           action={<Reset onClick={() => setScenario({ ...baseline })} />}
         >
           <IndicatorForm
@@ -70,7 +75,7 @@ export default function Scenarios({
             prefix="scenario"
           />
           <button className="text-button" onClick={onBaseline}>
-            Edit the baseline in HDI predictor <ArrowRight size={16} />
+            Edit the baseline in HDI predictor <ArrowRight size={16} aria-hidden="true" />
           </button>
         </Panel>
         <div className="scenario-results">
@@ -98,34 +103,38 @@ export default function Scenarios({
                   ? "The model returns the same estimate for these inputs."
                   : `The model estimate is ${updated > base ? "higher" : "lower"} by ${Math.abs(updated - base).toFixed(4)} HDI points. This does not establish that a policy would cause this change.`}
             </p>
+            <p className="caption">
+              Change is computed from unrounded estimates, so it can differ
+              slightly from subtracting the rounded values above.
+            </p>
           </div>
           <Panel title="Compare the three dimensions">
             {valid ? (
               <div
                 className="chart"
-                role="img"
-                aria-label="Baseline and scenario dimension indices"
+                role="figure"
+                aria-label="Baseline and scenario dimension indices. Exact values in the table below."
               >
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={bars}>
-                    <CartesianGrid vertical={false} strokeDasharray="3 5" />
-                    <XAxis dataKey="name" />
-                    <YAxis domain={[0, 1]} />
-                    <Tooltip formatter={(v) => Number(v).toFixed(3)} />
-                    <Legend iconType="circle" />
+                  <BarChart data={bars} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                    <CartesianGrid vertical={false} {...gridProps} />
+                    <XAxis dataKey="name" {...axisProps} />
+                    <YAxis domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} axisLine={false} {...axisProps} />
+                    <Tooltip formatter={formatHDI} />
+                    <Legend iconType="square" />
                     <Bar
                       isAnimationActive={!reducedMotion}
-                      animationDuration={450}
+                      animationDuration={chartAnimationMs}
                       dataKey="Baseline"
-                      fill="var(--chart-muted)"
-                      radius={[4, 4, 0, 0]}
+                      fill={chartColors.baseline}
+                      radius={[2, 2, 0, 0]}
                     />
                     <Bar
                       isAnimationActive={!reducedMotion}
-                      animationDuration={450}
+                      animationDuration={chartAnimationMs}
                       dataKey="Scenario"
-                      fill="var(--chart-primary)"
-                      radius={[4, 4, 0, 0]}
+                      fill={chartColors.primary}
+                      radius={[2, 2, 0, 0]}
                     />
                   </BarChart>
                 </ResponsiveContainer>
@@ -143,17 +152,53 @@ export default function Scenarios({
       <Panel
         title="Your scenario, side by side"
         action={
-          <button
-            className="button secondary"
-            disabled={!valid}
-            onClick={onInsights}
-          >
-            <Sparkles size={16} />
-            Explain comparison
-          </button>
+          <div className="panel-actions">
+            <button
+              className="button secondary"
+              disabled={!valid}
+              onClick={onInsights}
+            >
+              <Sparkles size={16} aria-hidden="true" />
+              Explain comparison
+            </button>
+            <button
+              className="button secondary"
+              disabled={!valid}
+              onClick={() =>
+                downloadCSV(
+                  toCSV(
+                    ["indicator", "unit", "baseline", "scenario", "change"],
+                    [
+                      ...fields.map((f) => {
+                        const k = f.key as keyof Inputs;
+                        return [f.label, f.unit, baseline[k], scenario[k], scenario[k] - baseline[k]];
+                      }),
+                      ...bars.map((d) => [
+                        `${d.name} index`,
+                        "index (0-1)",
+                        d.Baseline,
+                        d.Scenario,
+                        d.Scenario - d.Baseline,
+                      ]),
+                      ["Predicted HDI", "index (0-1)", base, updated, updated === null ? null : updated - base],
+                    ],
+                  ),
+                  "hdi-scenario-comparison.csv",
+                )
+              }
+            >
+              <Download size={16} aria-hidden="true" />
+              Download CSV
+            </button>
+          </div>
         }
       >
-        <div className="table-scroll">
+        <div
+          className="table-scroll"
+          tabIndex={0}
+          role="region"
+          aria-label="Baseline and scenario comparison"
+        >
           <table>
             <thead>
               <tr>
@@ -175,10 +220,9 @@ export default function Scenarios({
                   </td>
                   <td>
                     {valid
-                      ? number(
+                      ? signedNumber(
                           scenario[f.key as keyof Inputs] -
                             baseline[f.key as keyof Inputs],
-                          2,
                         )
                       : "—"}
                   </td>

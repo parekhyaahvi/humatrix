@@ -1,0 +1,98 @@
+/* HUMATRIX design tokens. Rules and usage: design-system/humatrix/MASTER.md.
+   public/theme-init.js always sets data-theme before first paint; the media query
+   is a fallback for when it could not run. */
+:root {
+  /* Neutrals */
+  --paper: #FAF7F0;
+  --panel: #FFFFFF;
+  --sunken: #F1EDE3;
+  --sunken-strong: #E6E1D4;
+  --ink: #1C1B18;
+  --text: #2E2C27;
+  --muted: #5C584F;
+  --control: #857F72;
+  --rule: #DCD6C9;
+  --rule-strong: #C9C2B2;
+  --on-ink: #FFFFFF;
+
+  /* Dimension identity: checked for protan, deutan and tritan separation */
+  --health: #00756B;
+  --education: #5B3FA0;
+  --income: #A65400;
+
+  /* HDI classification: ordered, so one neutral ramp */
+  --cat-low: #D9D3C6;
+  --cat-medium: #A9A292;
+  --cat-high: #6F6A5E;
+  --cat-very-high: #2E2C27;
+
+  /* Feedback */
+  --error: #B3261E;
+  --error-bg: #FBEAE8;
+  --success: #2C6B3F;
+  --success-bg: #E9F1E7;
+  --warning: #7A4E00;
+  --warning-bg: #F6EBD6;
+
+  /* Type */
+  --font-display: "Newsreader Variable", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-ui: "Source Sans 3 Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --text-small: .875rem;   /* 14: captions, hints, units, labels, badges, table headers */
+  --text-ui: 1rem;         /* 16: controls, buttons, table cells, data rows */
+  --text-body: 1.0625rem;  /* 17: running text, descriptions, notices */
+  --text-lead: 1.1875rem;  /* 19 */
+  --text-h3: 1.375rem;     /* 22 */
+  --text-h2: 1.75rem;      /* 28 */
+  --text-h1: 2.5rem;       /* 40 */
+  --text-display: 3.25rem; /* 52 */
+
+  /* Spacing: 4px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+
+  /* Shape */
+  --radius-control: 4px;
+  --radius-panel: 8px;
+
+  /* Interaction */
+  --target-min: 44px;
+
+  /* Motion: exits are faster than entrances */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+  --duration-exit: 160ms;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --paper: #171613; --panel: #201F1B; --sunken: #2A2924; --sunken-strong: #34322C;
+    --ink: #F3F0E8; --text: #E4E0D5; --muted: #ADA798; --control: #8C8677;
+    --rule: #3A3832; --rule-strong: #4A4740; --on-ink: #171613;
+    --health: #5ED6C2; --education: #A08AE8; --income: #EDA45A;
+    --cat-low: #3A3832; --cat-medium: #67625A; --cat-high: #A49E90; --cat-very-high: #ECE8DE;
+    --error: #FF8A80; --error-bg: #3A1E1C; --success: #8FD19E; --success-bg: #1E2E22; --warning: #F2C46B; --warning-bg: #33291A;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #171613; --panel: #201F1B; --sunken: #2A2924; --sunken-strong: #34322C;
+  --ink: #F3F0E8; --text: #E4E0D5; --muted: #ADA798; --control: #8C8677;
+  --rule: #3A3832; --rule-strong: #4A4740; --on-ink: #171613;
+  --health: #5ED6C2; --education: #A08AE8; --income: #EDA45A;
+  --cat-low: #3A3832; --cat-medium: #67625A; --cat-high: #A49E90; --cat-very-high: #ECE8DE;
+  --error: #FF8A80; --error-bg: #3A1E1C; --success: #8FD19E; --success-bg: #1E2E22; --warning: #F2C46B; --warning-bg: #33291A;
+  color-scheme: dark;
+}

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { configureKey } from "./helpers";
 import AxeBuilder from "@axe-core/playwright";
-test("desktop workflow: observed data, prediction, scenario reset, AI fallback, evaluation", async ({
+test("desktop workflow: observed data, prediction, scenario reset, AI fallback, route reload", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -11,7 +11,7 @@ test("desktop workflow: observed data, prediction, scenario reset, AI fallback, 
     page.getByRole("heading", { name: /Human Development,/ }),
   ).toBeVisible();
   await page
-    .getByRole("link", { name: "Explore Global Data", exact: true })
+    .getByRole("link", { name: "Explore global data", exact: true })
     .click();
   await page.getByLabel("Search countries").fill("India");
   await expect(page.locator(".country-table tbody tr")).toHaveCount(1);
@@ -21,7 +21,7 @@ test("desktop workflow: observed data, prediction, scenario reset, AI fallback, 
   ).toBeVisible();
   await page.getByLabel("Search countries").fill("");
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.getByRole("link", { name: "HDI Predictor", exact: true }).click();
+  await page.getByRole("link", { name: "HDI predictor", exact: true }).click();
   await page.getByLabel("Life expectancy", { exact: true }).fill("");
   await expect(
     page.getByRole("button", { name: "Calculate HDI estimate" }),
@@ -38,7 +38,7 @@ test("desktop workflow: observed data, prediction, scenario reset, AI fallback, 
     "Enter valid inputs",
   );
   await expect(
-    page.getByRole("img", { name: "Baseline and scenario dimension indices" }),
+    page.getByRole("figure", { name: "Baseline and scenario dimension indices" }),
   ).toHaveCount(0);
   await page.getByLabel("GNI per capita", { exact: true }).fill("25000");
   await expect(page.locator(".delta-card strong")).not.toHaveText("+0.0000");
@@ -59,14 +59,14 @@ test("desktop workflow: observed data, prediction, scenario reset, AI fallback, 
   await page.getByRole("button", { name: "Generate explanation" }).click();
   await expect(page.getByRole("alert")).toBeVisible();
   await page
-    .getByRole("link", { name: "Methodology", exact: true })
+    .getByRole("link", { name: "Scenarios", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Evidence behind the estimate." }),
+    page.getByRole("heading", { name: "Scenarios", exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Evidence behind the estimate." }),
+    page.getByRole("heading", { name: "Scenarios", exact: true }),
   ).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   expect(errors).toEqual([]);
@@ -80,7 +80,6 @@ test("keyboard and accessibility on all modules", async ({ page }) => {
     "predict",
     "scenarios",
     "insights",
-    "evaluation",
   ]) {
     await page.goto(`/#${hash}`);
     await expect(page.locator("main h1")).toBeVisible();
@@ -115,7 +114,6 @@ test("responsive layouts and theme persistence", async ({ page }) => {
       "predict",
       "scenarios",
       "insights",
-      "evaluation",
     ]) {
       await page.goto(`/#${hash}`);
       await expect(page.locator("main h1")).toBeVisible();
@@ -138,9 +136,9 @@ test("responsive layouts and theme persistence", async ({ page }) => {
     page.getByRole("button", { name: "Open navigation" }),
   ).toBeFocused();
   await page.getByRole("button", { name: "Open navigation" }).click();
-  await page.getByRole("link", { name: "HDI Predictor", exact: true }).click();
+  await page.getByRole("link", { name: "HDI predictor", exact: true }).click();
   await expect(page.locator("main h1")).toHaveText(
-    "From indicators to insight.",
+    "HDI predictor",
   );
   await page.getByRole("button", { name: "Switch to dark mode" }).click();
   await page.reload();

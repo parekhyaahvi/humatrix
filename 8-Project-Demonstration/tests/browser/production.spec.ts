@@ -7,10 +7,10 @@ test("built production assets load and core inference works offline after initia
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(page.locator("main h1")).toHaveText(/Human Development,/);
-  await page.getByRole("link", { name: "HDI Predictor", exact: true }).click();
+  await page.getByRole("link", { name: "HDI predictor", exact: true }).click();
   await page.reload();
   await expect(page.locator("main h1")).toHaveText(
-    "From indicators to insight.",
+    "HDI predictor",
   );
   await context.setOffline(true);
   await page.getByLabel("Life expectancy", { exact: true }).fill("80");
